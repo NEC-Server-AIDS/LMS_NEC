@@ -47,12 +47,12 @@ export const executeCode = async (language, code, input = "") => {
             break;
         case "c":
             fileName = `${sessionId}.c`;
-            compileCmd = `gcc ${fileName} -o ${sessionId}.exe`;
+            compileCmd = isWindows ? `gcc ${fileName} -o ${sessionId}.exe` : `gcc ${fileName} -o ${sessionId}`;
             runCmd = isWindows ? `.\\${sessionId}.exe` : `./${sessionId}`;
             break;
         case "cpp":
             fileName = `${sessionId}.cpp`;
-            compileCmd = `g++ ${fileName} -o ${sessionId}.exe`;
+            compileCmd = isWindows ? `g++ ${fileName} -o ${sessionId}.exe` : `g++ ${fileName} -o ${sessionId}`;
             runCmd = isWindows ? `.\\${sessionId}.exe` : `./${sessionId}`;
             break;
         case "java":
@@ -64,8 +64,8 @@ export const executeCode = async (language, code, input = "") => {
             break;
         case "rust":
             fileName = `${sessionId}.rs`;
-            compileCmd = `rustc ${fileName} -o ${sessionId}.exe`;
-            runCmd = `${sessionId}.exe`;
+            compileCmd = isWindows ? `rustc ${fileName} -o ${sessionId}.exe` : `rustc ${fileName} -o ${sessionId}`;
+            runCmd = isWindows ? `${sessionId}.exe` : `./${sessionId}`;
             break;
         case "bash":
             fileName = `${sessionId}.sh`;
