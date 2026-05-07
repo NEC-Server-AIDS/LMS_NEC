@@ -17,6 +17,28 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXPORT_DIR = path.join(__dirname, "..", "db_export");
 
+const hex24Regex = /^[0-9a-fA-F]{24}$/;
+function convertToObjectId(obj) {
+  if (obj === null || obj === undefined) return obj;
+  if (typeof obj === "string" && hex24Regex.test(obj)) {
+    return new mongoose.Types.ObjectId(obj);
+  }
+  if (Array.isArray(obj)) {
+    return obj.map(item => convertToObjectId(item));
+  }
+  if (typeof obj === "object") {
+    if (obj.$date) {
+      return new Date(obj.$date);
+    }
+    const newObj = {};
+    for (const key of Object.keys(obj)) {
+      newObj[key] = convertToObjectId(obj[key]);
+    }
+    return newObj;
+  }
+  return obj;
+}
+
 // Parse CLI args
 const args = process.argv.slice(2);
 const wipe = args.includes("--wipe");
@@ -75,7 +97,8 @@ async function importDB() {
     }
 
     try {
-      const result = await db.collection(colName).insertMany(docs, {
+      const convertedDocs = docs.map(convertToObjectId);
+      const result = await db.collection(colName).insertMany(convertedDocs, {
         ordered: false, // continue on duplicate key errors
       });
       console.log(`  ✅  ${colName}: ${result.insertedCount} documents imported`);
